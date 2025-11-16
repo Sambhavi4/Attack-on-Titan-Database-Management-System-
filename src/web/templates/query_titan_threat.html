@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titan Threat Intelligence</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>🎯 TITAN THREAT INTELLIGENCE</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>🎯 ENTER PARAMETERS</h2>
+            <form method="POST">
+                <label for="titan_id">TITAN IDENTIFICATION NUMBER:</label>
+                <input type="number" id="titan_id" name="titan_id" required min="1" placeholder="Enter Titan ID (e.g., 8, 9, 10...)">
+                <button type="submit">🔍 EXECUTE QUERY</button>
+            </form>
+            <p class="hint">💡 <strong>Available Titans:</strong> 8 (Armored Titan), 9 (Colossal Titan), 10 (Female Titan), etc.</p>
+        </div>
+        
+        {% if results is not none %}
+        <div class="results-section">
+            <h2>🔥 TITAN {{ titan_id }} — MISSION ENCOUNTER LOG</h2>
+            
+            {% if results|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>MISSION ID</th>
+                        <th>MISSION NAME</th>
+                        <th>DATE</th>
+                        <th>ENCOUNTER LOCATION</th>
+                        <th>OUTCOME</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td><strong>#{{ row.MissionID }}</strong></td>
+                        <td>{{ row.MissionName }}</td>
+                        <td>{{ row.Date }}</td>
+                        <td>{{ row.EncounterLocation }}</td>
+                        <td><strong>{{ row.EncounterOutcome }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="result-count">✔ FOUND {{ results|length }} MISSION ENCOUNTER(S)</p>
+            {% else %}
+            <p class="no-results">⚠️ NO MISSION ENCOUNTERS FOUND FOR TITAN {{ titan_id }}</p>
+            <p style="text-align: center; color: #888; margin-top: 20px;">This titan may not have encountered any missions yet.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

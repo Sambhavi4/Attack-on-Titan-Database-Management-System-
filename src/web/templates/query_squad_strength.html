@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squad Strength Report</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>📊 SQUAD STRENGTH REPORT</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>🎯 ENTER PARAMETERS</h2>
+            <form method="POST">
+                <label for="squad_id">SQUAD IDENTIFICATION NUMBER:</label>
+                <input type="number" id="squad_id" name="squad_id" required min="1" placeholder="Enter Squad ID (e.g., 1, 2, 3...)">
+                <button type="submit">🔍 EXECUTE QUERY</button>
+            </form>
+            <p class="hint">💡 <strong>Available Squads:</strong> 1 (Special Operations), 2 (Levi Squad), 3 (Garrison East Wing), 4 (Cadet Training 34th), 5 (Scout Recon Unit), 6 (Defense Squad Alpha)</p>
+        </div>
+        
+        {% if results %}
+        <div class="results-section">
+            <h2>⚔️ SQUAD {{ squad_id }} — PERSONNEL ROSTER</h2>
+            
+            {% if results|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>SOLDIER NAME</th>
+                        <th>RANK</th>
+                        <th>STATUS</th>
+                        <th>SQUAD NAME</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td><strong>#{{ row.SoldierID }}</strong></td>
+                        <td><strong>{{ row.SoldierName }}</strong></td>
+                        <td>{{ row.Rank }}</td>
+                        <td class="status-{{ row.Status }}">{{ row.Status }}</td>
+                        <td>{{ row.SquadName }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="result-count">✔ FOUND {{ results|length }} SOLDIER(S) IN ACTIVE ROSTER</p>
+            {% else %}
+            <p class="no-results">⚠️ NO SOLDIERS FOUND IN SQUAD {{ squad_id }}</p>
+            <p style="text-align: center; color: #888; margin-top: 20px;">This squad may be empty or the ID may be invalid.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

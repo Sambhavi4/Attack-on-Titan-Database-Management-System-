@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Territory Threat Assessment</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>🗺️ TERRITORY THREAT ASSESSMENT</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>📊 STRATEGIC ANALYSIS</h2>
+            <p style="text-align: center; color: #00d4ff;">Comprehensive threat evaluation across all territories. No input required - displays all zones.</p>
+        </div>
+        
+        <div class="results-section">
+            <h2>🌍 TERRITORY STRATEGIC OVERVIEW</h2>
+            
+            {% if results and results|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>TERRITORY ID</th>
+                        <th>REGION NAME</th>
+                        <th>WALLS INVOLVED</th>
+                        <th>TITAN ENCOUNTERS</th>
+                        <th>DEFENSIVE MISSIONS</th>
+                        <th>THREAT LEVELS</th>
+                        <th>RESOURCES</th>
+                        <th>CONTROL STATUS</th>
+                        <th>RISK LEVEL</th>
+                        <th>DANGER LEVEL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr class="danger-{{ row.DangerLevel }}">
+                        <td><strong>#{{ row.TerritoryID }}</strong></td>
+                        <td><strong>{{ row.RegionName }}</strong></td>
+                        <td>{{ row.WallsInvolved or 'None' }}</td>
+                        <td style="text-align: center; font-size: 1.2em; color: #e94560;">{{ row.TitanEncounters }}</td>
+                        <td style="text-align: center;">{{ row.DefensiveMissions }}</td>
+                        <td style="font-size: 0.85em;">{{ row.ThreatLevels or 'None' }}</td>
+                        <td style="text-align: center;">{{ row.AvailableResources }}</td>
+                        <td style="text-align: center;">{{ row.ControlStatus }}</td>
+                        <td style="text-align: center;">{{ row.RiskLevel }}</td>
+                        <td class="status-{{ row.DangerLevel }}" style="font-weight: bold; text-align: center;">
+                            {{ row.DangerLevel }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div style="background: rgba(233, 69, 96, 0.1); border: 1px solid rgba(233, 69, 96, 0.3); padding: 15px; border-radius: 10px; margin-top: 30px;">
+                <h3 style="color: #e94560; margin-bottom: 10px;">⚠️ DANGER LEVEL CLASSIFICATION</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+                    <div>🔴 <span style="color: #ff0000;"><strong>CRITICAL</strong></span> - 10+ Titan Encounters</div>
+                    <div>🟠 <span style="color: #ff6600;"><strong>HIGH</strong></span> - 5-9 Titan Encounters</div>
+                    <div>🟡 <span style="color: #ffaa00;"><strong>MODERATE</strong></span> - 2-4 Titan Encounters</div>
+                    <div>🟢 <span style="color: #00ff00;"><strong>LOW</strong></span> - 0-1 Titan Encounters</div>
+                </div>
+            </div>
+            
+            <p class="result-count">✔ ANALYZED {{ results|length }} TERRITORY/TERRITORIES</p>
+            {% else %}
+            <p class="no-results">⚠️ NO TERRITORY DATA AVAILABLE</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

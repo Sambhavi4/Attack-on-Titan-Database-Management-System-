@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soldier Service Profile</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>⭐ SOLDIER SERVICE PROFILE</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>🎯 ENTER PARAMETERS</h2>
+            <form method="POST">
+                <label for="soldier_id">SOLDIER IDENTIFICATION NUMBER:</label>
+                <input type="number" id="soldier_id" name="soldier_id" required min="1" placeholder="Enter Soldier ID (e.g., 1, 2, 3...)">
+                <button type="submit">🔍 EXECUTE QUERY</button>
+            </form>
+            <p class="hint">💡 <strong>View complete soldier profile including mission history</strong></p>
+        </div>
+        
+        {% if soldier_info %}
+        <div class="results-section">
+            <h2>👤 SOLDIER PROFILE</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>NAME</th>
+                        <th>RANK</th>
+                        <th>STATUS</th>
+                        <th>BRANCH</th>
+                        <th>SQUAD</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>#{{ soldier_info.SoldierID }}</strong></td>
+                        <td><strong>{{ soldier_info.SoldierName }}</strong></td>
+                        <td>{{ soldier_info.Rank }}</td>
+                        <td class="status-{{ soldier_info.Status }}">{{ soldier_info.Status }}</td>
+                        <td>{{ soldier_info.Branch }}</td>
+                        <td>{{ soldier_info.SquadName or 'Unassigned' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        {% if mission_history %}
+        <div class="results-section" style="margin-top: 30px;">
+            <h2>📋 MISSION HISTORY</h2>
+            
+            {% if mission_history|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>MISSION ID</th>
+                        <th>MISSION NAME</th>
+                        <th>ROLE</th>
+                        <th>RATING</th>
+                        <th>DATE</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in mission_history %}
+                    <tr>
+                        <td><strong>#{{ row.MissionID }}</strong></td>
+                        <td>{{ row.MissionName }}</td>
+                        <td><strong>{{ row.Role }}</strong></td>
+                        <td>{{ "%0.1f"|format(row.PerformanceRating * 10) }}/10</td>
+                        <td>{{ row.Date }}</td>
+                        <td>{{ row.MissionStatus }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="result-count">✔ PARTICIPATED IN {{ mission_history|length }} MISSION(S)</p>
+            {% else %}
+            <p class="no-results">⚠️ NO MISSION HISTORY</p>
+            <p style="text-align: center; color: #888; margin-top: 20px;">This soldier has not participated in any missions yet.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>

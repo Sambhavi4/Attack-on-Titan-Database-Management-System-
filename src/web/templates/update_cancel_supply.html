@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancel Supply Request</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>🗑️ CANCEL SUPPLY REQUEST</h1>
+        </header>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="form-section">
+            <h2>🔍 CHECK REQUEST DETAILS</h2>
+            <form method="POST">
+                <label for="request_id">SUPPLY REQUEST ID:</label>
+                <input type="number" id="request_id" name="request_id" required min="1" placeholder="e.g., 18, 19, 20...">
+                
+                <button type="submit" name="check" class="btn-check">🔍 CHECK REQUEST</button>
+            </form>
+        </div>
+        
+        {% if current %}
+        <div class="current-info">
+            <h3>⚠️ REQUEST TO BE CANCELLED:</h3>
+            <p><strong>Request ID:</strong> {{ current.RequestID }}</p>
+            <p><strong>Item Type:</strong> {{ current.ItemType }}</p>
+            <p><strong>Urgency:</strong> <span style="color: #ffb400;">{{ current.Urgency }}</span></p>
+            <p><strong>Date Requested:</strong> {{ current.DateRequested }}</p>
+        </div>
+        
+        <div class="form-section" style="margin-top: 20px; border-color: #ff4444;">
+            <h2 style="color: #ff4444;">⚠️ CONFIRM DELETION</h2>
+            <form method="POST">
+                <input type="hidden" name="request_id" value="{{ current.RequestID }}">
+                
+                <p style="color: #ff4444; font-weight: bold; margin-bottom: 20px;">
+                    ⚠️ WARNING: This action will PERMANENTLY DELETE Supply Request #{{ current.RequestID }}. This cannot be undone!
+                </p>
+                
+                <button type="submit" name="delete" class="btn-delete">❌ CONFIRM DELETE</button>
+            </form>
+            <p class="hint">💡 <strong>This will DELETE the record from SUPPLY_REQUEST table</strong></p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

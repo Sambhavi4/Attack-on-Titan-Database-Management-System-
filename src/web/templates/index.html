@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attack on Titan - Military Command System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #0a0e27;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(233, 69, 96, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            margin-bottom: 50px;
+            position: relative;
+        }
+        
+        .logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            box-shadow: 0 0 40px rgba(233, 69, 96, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(233, 69, 96, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(233, 69, 96, 0.8); }
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            font-size: 3.5em;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.8),
+                         0 0 40px rgba(233, 69, 96, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+        
+        .subtitle {
+            color: #00d4ff;
+            font-size: 1.5em;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .status-item {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .menu-section {
+            background: rgba(10, 14, 39, 0.95);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .menu-section::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, #00d4ff, #e94560);
+            border-radius: 15px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .menu-section:hover::before {
+            opacity: 1;
+        }
+        
+        .menu-section:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+        }
+        
+        .menu-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: #00d4ff;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 700;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-icon {
+            font-size: 1.3em;
+        }
+        
+        .menu-item {
+            display: block;
+            background: rgba(0, 0, 0, 0.4);
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 18px 20px;
+            margin: 12px 0;
+            border-radius: 8px;
+            border-left: 4px solid #00d4ff;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 1.1em;
+        }
+        
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .menu-item:hover::before {
+            left: 100%;
+        }
+        
+        .menu-item:hover {
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 40, 60, 0.7) 100%);
+            border-left-color: #00d4ff;
+            padding-left: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+        }
+        
+        .menu-item span {
+            color: #e94560;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            margin-right: 15px;
+            font-size: 1.1em;
+        }
+        
+        .update-section {
+            background: rgba(20, 10, 14, 0.95);
+        }
+        
+        .update-section .menu-item {
+            border-left-color: #ffb400;
+            background: rgba(0, 0, 0, 0.4);
+        }
+        
+        .update-section .menu-item:hover {
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(40, 30, 0, 0.7) 100%);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+        }
+        
+        .update-section h2 {
+            color: #ffb400;
+            border-bottom-color: rgba(255, 180, 0, 0.3);
+        }
+        
+        .extra-section {
+            background: rgba(20, 10, 30, 0.95);
+        }
+        
+        .extra-section .menu-item {
+            border-left-color: #9d4edd;
+            background: rgba(0, 0, 0, 0.4);
+        }
+        
+        .extra-section .menu-item:hover {
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(30, 0, 40, 0.7) 100%);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+        }
+        
+        .extra-section h2 {
+            color: #9d4edd;
+            border-bottom-color: rgba(157, 78, 221, 0.3);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            color: #666;
+            border-top: 2px solid rgba(0, 212, 255, 0.2);
+            font-size: 0.95em;
+        }
+        
+        footer p {
+            margin: 5px 0;
+        }
+        
+        .tech-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+            margin: 20px 0;
+            animation: scan 3s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+        
+        @media (max-width: 768px) {
+            .menu {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            .subtitle {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <div class="logo">⚔️</div>
+            <h1>ATTACK ON TITAN</h1>
+            <p class="subtitle">MILITARY COMMAND SYSTEM</p>
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-dot"></span>
+                    <span>System Online</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot"></span>
+                    <span>Database Connected</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot"></span>
+                    <span>All Operations Ready</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tech-line"></div>
+        
+        <div class="menu">
+            <!-- READ OPERATIONS -->
+            <div class="menu-section">
+                <h2><span class="section-icon">📊</span> QUERIES <small>(Read Operations)</small></h2>
+                <a href="/query/squad_strength" class="menu-item">
+                    <span>[1]</span> Squad Strength Report
+                </a>
+                <a href="/query/titan_threat" class="menu-item">
+                    <span>[2]</span> Titan Threat Intelligence
+                </a>
+                <a href="/query/titan_behavior" class="menu-item">
+                    <span>[3]</span> Titan Behavior Timeline
+                </a>
+                <a href="/query/supply_readiness" class="menu-item">
+                    <span>[4]</span> Territory Supply Readiness
+                </a>
+                <a href="/query/wall_integrity" class="menu-item">
+                    <span>[5]</span> Wall Integrity Dashboard
+                </a>
+                <a href="/query/mission_casualties" class="menu-item">
+                    <span>[6]</span> Mission Casualty Analysis
+                </a>
+                <a href="/query/elite_rankings" class="menu-item">
+                    <span>[7]</span> Elite Soldier Rankings
+                </a>
+                <a href="/query/territory_threat" class="menu-item">
+                    <span>[8]</span> Territory Threat Assessment
+                </a>
+            </div>
+            
+            <!-- WRITE OPERATIONS -->
+            <div class="menu-section update-section">
+                <h2><span class="section-icon">✏️</span> UPDATES <small>(Write Operations)</small></h2>
+                <a href="/update/assign_soldier" class="menu-item">
+                    <span>[9]</span> Assign Soldier to Mission
+                </a>
+                <a href="/update/equipment_condition" class="menu-item">
+                    <span>[10]</span> Update Equipment Condition
+                </a>
+                <a href="/update/cancel_supply" class="menu-item">
+                    <span>[11]</span> Cancel Supply Request
+                </a>
+                <a href="/update/record_casualty" class="menu-item">
+                    <span>[12]</span> Record Casualty Report
+                </a>
+                <a href="/update/promote_soldier" class="menu-item">
+                    <span>[13]</span> Promote Soldier
+                </a>
+            </div>
+            
+            <!-- EXTRA FEATURES -->
+            <div class="menu-section extra-section">
+                <h2><span class="section-icon">⭐</span> EXTRAS <small>(Bonus Features)</small></h2>
+                <a href="/extra/soldier_profile" class="menu-item">
+                    <span>[14]</span> Soldier Service Profile
+                </a>
+                <a href="/extra/titan_analyzer" class="menu-item">
+                    <span>[15]</span> Titan Danger Analyzer
+                </a>
+            </div>
+        </div>
+        
+        <div class="tech-line"></div>
+        
+        <footer>
+            <p><strong>Phase 4 Database Project</strong> | Attack on Titan Military Database</p>
+            <p>Web Interface Mirrors CLI Operations | All Systems Operational</p>
+        </footer>
+    </div>
+</body>
+</html>

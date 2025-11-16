@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Casualty Report</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>🏥 RECORD CASUALTY REPORT</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>📝 CASUALTY INFORMATION</h2>
+            <form method="POST">
+                <label for="soldier_id">SOLDIER ID:</label>
+                <input type="number" id="soldier_id" name="soldier_id" required min="1" placeholder="Enter Soldier ID">
+                
+                <label for="cause">CAUSE OF CASUALTY:</label>
+                <input type="text" id="cause" name="cause" placeholder="e.g., Titan Attack, Fall, Shrapnel" required>
+                
+                <label for="location">LOCATION:</label>
+                <input type="text" id="location" name="location" placeholder="e.g., Shiganshina District" required>
+                
+                <label for="witness_id">WITNESS SOLDIER ID (Optional):</label>
+                <input type="number" id="witness_id" name="witness_id" min="0" placeholder="Enter Witness ID or 0 for none">
+                
+                <label for="date_reported">DATE (YYYY-MM-DD):</label>
+                <input type="date" id="date_reported" name="date_reported" required>
+                
+                <button type="submit">⚠️ RECORD CASUALTY</button>
+            </form>
+            <p class="hint">💡 <strong>Note:</strong> Witness ID is optional - enter 0 if no witness.</p>
+        </div>
+        
+        {% if message %}
+        <div class="results-section">
+            <h2>📋 OPERATION STATUS</h2>
+            <div style="padding: 30px; text-align: center; font-size: 1.3em; 
+                        {% if '✔' in message %}
+                        background: rgba(0, 255, 0, 0.1); border: 2px solid rgba(0, 255, 0, 0.3); color: #00ff00;
+                        {% else %}
+                        background: rgba(255, 68, 68, 0.1); border: 2px solid rgba(255, 68, 68, 0.3); color: #ff4444;
+                        {% endif %}
+                        border-radius: 10px;">
+                {{ message }}
+            </div>
+            <p style="text-align: center; margin-top: 20px;">
+                <a href="/query/mission_casualties" style="color: #00d4ff;">→ View Mission Casualty Reports</a>
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

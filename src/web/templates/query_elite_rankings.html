@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Soldier Rankings</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>🏆 ELITE SOLDIER RANKINGS</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>🎯 ENTER PARAMETERS</h2>
+            <form method="POST">
+                <label for="limit">NUMBER OF TOP SOLDIERS TO DISPLAY:</label>
+                <input type="number" id="limit" name="limit" value="{{ limit or 10 }}" min="1" max="50" placeholder="Default: 10">
+                <button type="submit">🔍 EXECUTE QUERY</button>
+            </form>
+            <p class="hint">💡 <strong>Ranking Criteria:</strong> Average Performance Rating, Mission Count, Injury History</p>
+        </div>
+        
+        {% if results is not none %}
+        <div class="results-section">
+            <h2>⭐ TOP {{ limit }} ELITE SOLDIERS</h2>
+            
+            {% if results|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>RANK</th>
+                        <th>ID</th>
+                        <th>SOLDIER NAME</th>
+                        <th>RANK</th>
+                        <th>SQUAD</th>
+                        <th>MISSIONS</th>
+                        <th>AVG PERFORMANCE</th>
+                        <th>INJURIES</th>
+                        <th>TIER</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td><strong style="color: #FFD700;">{{ loop.index }}</strong></td>
+                        <td><strong>#{{ row.SoldierID }}</strong></td>
+                        <td><strong>{{ row.SoldierName }}</strong></td>
+                        <td>{{ row.Rank }}</td>
+                        <td>{{ row.SquadName }}</td>
+                        <td style="text-align: center;">{{ row.TotalMissions }}</td>
+                        <td style="text-align: center;">
+                            <span style="color: {% if row.AvgPerformance >= 9 %}#00ff00{% elif row.AvgPerformance >= 7 %}#00d4ff{% elif row.AvgPerformance >= 5 %}#ffaa00{% else %}#ff4444{% endif %};">
+                                {{ "%.2f"|format(row.AvgPerformance) }}/10
+                            </span>
+                        </td>
+                        <td style="text-align: center;">{{ row.TimesInjured }}</td>
+                        <td class="tier-{{ row.PerformanceTier }}">{{ row.PerformanceTier }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div style="background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.3); padding: 15px; border-radius: 10px; margin-top: 30px;">
+                <h3 style="color: #00d4ff; margin-bottom: 10px;">📖 PERFORMANCE TIER LEGEND</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+                    <div>⚡ <span style="color: #00ff00;"><strong>Elite</strong></span> - Avg ≥ 9.0</div>
+                    <div>🛡️ <span style="color: #00d4ff;"><strong>Veteran</strong></span> - Avg ≥ 7.0</div>
+                    <div>⚔️ <span style="color: #ffaa00;"><strong>Skilled</strong></span> - Avg ≥ 5.0</div>
+                    <div>🎯 <span style="color: #aaa;"><strong>Rookie</strong></span> - Avg < 5.0</div>
+                </div>
+            </div>
+            
+            <p class="result-count">✔ DISPLAYING {{ results|length }} TOP-PERFORMING SOLDIER(S)</p>
+            {% else %}
+            <p class="no-results">⚠️ NO ACTIVE SOLDIERS WITH MISSION HISTORY FOUND</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

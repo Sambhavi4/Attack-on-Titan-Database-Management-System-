@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titan Behavior Timeline</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>📈 TITAN BEHAVIOR TIMELINE</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>🎯 ENTER PARAMETERS</h2>
+            <form method="POST">
+                <label for="titan_id">TITAN IDENTIFICATION NUMBER:</label>
+                <input type="number" id="titan_id" name="titan_id" required min="1" placeholder="Enter Titan ID (e.g., 8, 9, 10...)">
+                <button type="submit">🔍 EXECUTE QUERY</button>
+            </form>
+            <p class="hint">💡 <strong>Track behavioral patterns over time for strategic analysis</strong></p>
+        </div>
+        
+        {% if results is not none %}
+        <div class="results-section">
+            <h2>📊 TITAN {{ titan_id }} — BEHAVIOR EVOLUTION TIMELINE</h2>
+            
+            {% if results|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>TIME</th>
+                        <th>OBSERVED BEHAVIOR</th>
+                        <th>WEATHER CONDITIONS</th>
+                        <th>REPORT TITLE</th>
+                        <th>REPORTER ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td><strong>{{ row.Time }}</strong></td>
+                        <td>{{ row.ObservedBehavior }}</td>
+                        <td>{{ row.WeatherConditions }}</td>
+                        <td>{{ row.ReportTitle }}</td>
+                        <td>#{{ row.ReporterID }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="result-count">✔ FOUND {{ results|length }} BEHAVIORAL OBSERVATION(S)</p>
+            {% else %}
+            <p class="no-results">⚠️ NO BEHAVIORAL DATA FOR TITAN {{ titan_id }}</p>
+            <p style="text-align: center; color: #888; margin-top: 20px;">No behavioral observations have been recorded for this titan.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

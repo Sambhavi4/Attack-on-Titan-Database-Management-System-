@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Soldier to Mission</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>✏️ ASSIGN SOLDIER TO MISSION</h1>
+        </header>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="form-section">
+            <h2>📝 INSERT NEW ASSIGNMENT</h2>
+            <form method="POST">
+                <label for="soldier_id">SOLDIER ID:</label>
+                <input type="number" id="soldier_id" name="soldier_id" required min="1" placeholder="e.g., 1, 2, 3...">
+                
+                <label for="mission_id">MISSION ID:</label>
+                <input type="number" id="mission_id" name="mission_id" required min="1" placeholder="e.g., 1, 2, 3...">
+                
+                <label for="role">ROLE:</label>
+                <input type="text" id="role" name="role" placeholder="e.g., Scout, Defender, Medic, Leader" value="Soldier">
+                
+                <label for="rating">PERFORMANCE RATING (0-10):</label>
+                <input type="number" id="rating" name="rating" min="0" max="10" value="5" placeholder="5">
+                
+                <button type="submit">✔️ ASSIGN SOLDIER</button>
+            </form>
+            <p class="hint">💡 <strong>This will INSERT a new record into SOLDIER_MISSION table</strong></p>
+        </div>
+    </div>
+</body>
+</html>

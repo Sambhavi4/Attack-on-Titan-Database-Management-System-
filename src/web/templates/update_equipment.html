@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Equipment Condition</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>🔧 UPDATE EQUIPMENT CONDITION</h1>
+        </header>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="form-section">
+            <h2>🔍 CHECK CURRENT STATUS</h2>
+            <form method="POST">
+                <label for="equipment_id">EQUIPMENT ID:</label>
+                <input type="number" id="equipment_id" name="equipment_id" required min="1" placeholder="e.g., 1, 25, 30...">
+                
+                <button type="submit" name="check" class="btn-check">🔍 CHECK STATUS</button>
+            </form>
+        </div>
+        
+        {% if current %}
+        <div class="current-info">
+            <h3>CURRENT EQUIPMENT STATUS:</h3>
+            <p><strong>Equipment ID:</strong> {{ current.EquipmentID }}</p>
+            <p><strong>Type:</strong> {{ current.Type }}</p>
+            <p><strong>Current Condition:</strong> <span style="color: #ffb400;">{{ current.Condition }}</span></p>
+            <p><strong>Assigned To:</strong> {{ current.AssignedTo or 'Unassigned' }}</p>
+        </div>
+        
+        <div class="form-section" style="margin-top: 20px;">
+            <h2>✏️ UPDATE CONDITION</h2>
+            <form method="POST">
+                <input type="hidden" name="equipment_id" value="{{ current.EquipmentID }}">
+                
+                <label for="new_condition">NEW CONDITION:</label>
+                <select id="new_condition" name="new_condition" required>
+                    <option value="">-- Select Condition --</option>
+                    <option value="New">New</option>
+                    <option value="Good">Good</option>
+                    <option value="Worn">Worn</option>
+                    <option value="Damaged">Damaged</option>
+                    <option value="Unusable">Unusable</option>
+                </select>
+                
+                <button type="submit" name="update" class="btn-update">✔️ UPDATE EQUIPMENT</button>
+            </form>
+            <p class="hint">💡 <strong>This will UPDATE the Condition field in EQUIPMENT table</strong></p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

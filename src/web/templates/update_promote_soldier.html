@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promote Soldier</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>⭐ PROMOTE SOLDIER</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>📝 PROMOTION DETAILS</h2>
+            <form method="POST">
+                <label for="soldier_id">SOLDIER ID:</label>
+                <input type="number" id="soldier_id" name="soldier_id" required min="1" placeholder="Enter Soldier ID">
+                
+                <label for="new_rank">NEW RANK:</label>
+                <select id="new_rank" name="new_rank" required>
+                    <option value="">-- Select New Rank --</option>
+                    <option value="next">(Auto) Promote to Next Rank</option>
+                    <option value="Cadet">Cadet</option>
+                    <option value="Private">Private</option>
+                    <option value="Corporal">Corporal</option>
+                    <option value="Sergeant">Sergeant</option>
+                    <option value="Lieutenant">Lieutenant</option>
+                    <option value="Captain">Captain</option>
+                    <option value="Major">Major</option>
+                    <option value="Colonel">Colonel</option>
+                </select>
+                
+                <button type="submit">🎖️ EXECUTE PROMOTION</button>
+            </form>
+            <p class="hint">💡 <strong>Available Ranks:</strong> Cadet → Private → Corporal → Sergeant → Lieutenant → Captain → Major → Colonel</p>
+            <p class="hint">⚠️ Soldier must be <strong>Active</strong> to be promoted. Select <em>Auto Promote</em> to move to the next rank in sequence.</p>
+        </div>
+        
+        {% if message %}
+        <div class="results-section">
+            <h2>📋 PROMOTION STATUS</h2>
+            <div style="padding: 30px; text-align: center; font-size: 1.3em; 
+                        background: {% if '✔' in message %}rgba(0, 255, 0, 0.1){% else %}rgba(255, 68, 68, 0.1){% endif %}; 
+                        border: 2px solid {% if '✔' in message %}rgba(0, 255, 0, 0.3){% else %}rgba(255, 68, 68, 0.3){% endif %}; 
+                        color: {% if '✔' in message %}#00ff00{% else %}#ff4444{% endif %};
+                        border-radius: 10px;">
+                {{ message }}
+            </div>
+            <p style="text-align: center; margin-top: 20px;">
+                <a href="/query/elite_rankings" style="color: #00d4ff;">→ View Elite Soldier Rankings</a>
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

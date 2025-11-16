@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Casualty Analysis</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>🏥 MISSION CASUALTY ANALYSIS</h1>
+        </header>
+        
+        <div class="form-section">
+            <h2>🎯 ENTER PARAMETERS</h2>
+            <form method="POST">
+                <label for="mission_id">MISSION IDENTIFICATION NUMBER:</label>
+                <input type="number" id="mission_id" name="mission_id" required min="1" placeholder="Enter Mission ID (e.g., 1-10)">
+                <button type="submit">🔍 EXECUTE QUERY</button>
+            </form>
+            <p class="hint">💡 <strong>Available Missions:</strong> 1-10 (Retake Shiganshina, Trost Defense, Female Titan Pursuit, etc.)</p>
+        </div>
+        
+        {% if results is not none %}
+        <div class="results-section">
+            <h2>⚕️ MISSION {{ mission_id }} — CASUALTY REPORT</h2>
+            
+            {% if results|length > 0 %}
+            
+            {% if summary %}
+            <div style="background: rgba(233, 69, 96, 0.15); border: 2px solid rgba(233, 69, 96, 0.4); padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: #e94560; margin-bottom: 15px;">📊 CASUALTY SUMMARY</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #fff;">{{ summary[0] }}</div>
+                        <div style="color: #aaa;">Total Casualties</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>CASUALTY ID</th>
+                        <th>SOLDIER NAME</th>
+                        <th>RANK</th>
+                        <th>SQUAD</th>
+                        <th>DATE</th>
+                        <th>CAUSE</th>
+                        <th>LOCATION</th>
+                        <th>WITNESS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td><strong>#{{ row.CasualtyID }}</strong></td>
+                        <td><strong>{{ row.SoldierName }}</strong></td>
+                        <td>{{ row.Rank }}</td>
+                        <td>{{ row.SquadName }}</td>
+                        <td>{{ row.Date }}</td>
+                        <td>{{ row.Cause }}</td>
+                        <td>{{ row.Location }}</td>
+                        <td>{{ row.WitnessName or 'None' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="result-count">✔ FOUND {{ results|length }} CASUALTY REPORT(S)</p>
+            {% else %}
+            <p class="no-results">✅ NO CASUALTIES RECORDED FOR MISSION {{ mission_id }}</p>
+            <p style="text-align: center; color: #4CAF50; margin-top: 20px;">Mission completed with zero casualties!</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

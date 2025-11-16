@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titan Danger Analyzer</title>
+    <link rel="stylesheet" href="/static/query_style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← BACK TO COMMAND CENTER</a>
+            <h1>⭐ TITAN DANGER ANALYZER</h1>
+        </header>
+        
+        <div class="results-section">
+            <h2>🔥 ALL TITANS RANKED BY THREAT LEVEL</h2>
+            
+            {% if titans and titans|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>TITAN ID</th>
+                        <th>TITAN TYPE</th>
+                        <th>THREAT LEVEL</th>
+                        <th>CLASSIFICATION</th>
+                        <th>LOCATION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in titans %}
+                    <tr>
+                        <td><strong>#{{ row.TitanID }}</strong></td>
+                        <td><strong>{{ row.TitanType }}</strong></td>
+                        <td class="status-{{ row.ThreatLevel }}">{{ row.ThreatLevel }}</td>
+                        <td>{{ row.Classification }}</td>
+                        <td>{{ row.Location }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="result-count">✔ TRACKING {{ titans|length }} TITAN(S)</p>
+            
+            <div style="margin-top: 30px; padding: 20px; background: rgba(233, 69, 96, 0.1); border-left: 4px solid #e94560; border-radius: 5px;">
+                <h3 style="color: #e94560; margin-bottom: 15px;">⚠️ THREAT LEVEL LEGEND:</h3>
+                <p><span style="color: #ff0000; font-weight: bold;">EXTREME</span> - Immediate evacuation required</p>
+                <p><span style="color: #ff6600; font-weight: bold;">HIGH</span> - Elite squad deployment necessary</p>
+                <p><span style="color: #ffb400; font-weight: bold;">MODERATE</span> - Standard military response</p>
+                <p><span style="color: #00ff00; font-weight: bold;">LOW</span> - Monitor and observe</p>
+            </div>
+            {% else %}
+            <p class="no-results">⚠️ NO TITAN DATA AVAILABLE</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
