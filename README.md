@@ -5,6 +5,7 @@
 
 A comprehensive database management system for the Attack on Titan universe, featuring 21 interconnected tables with 350+ records. This CLI application demonstrates advanced SQL operations including complex multi-table joins, aggregate functions, subqueries, and transaction management with full ACID compliance.
 
+
 ### Database Tables: Active vs. Reserved
 
 **19 Active Tables** (Currently populated and used in operations):
@@ -70,93 +71,49 @@ DnA/
 
 ---
 
-## How to Run
+## How to Run (Quick Start)
 
-### Prerequisites
-- Python 3.7 or higher
-- MySQL 5.7 or higher
-- Internet connection (for PyMySQL installation)
+Prerequisites: Python 3.7+, MySQL 5.7+.
 
-### Step 1: Setup Database (First Time Only)
-
-Navigate to the project directory and run the setup script:
+1) Run the setup script (first time only)
 
 ```bash
-cd /home/dell/Downloads/DnA
+# From the directory containing this project (adjust path if needed)
 bash setup_db.sh
 ```
 
-**What this script does:**
-1. Checks if PyMySQL is installed, installs it if missing
-2. Prompts for MySQL root password
-3. Creates the `aot_world` database
-4. Executes `schema.sql` to create 21 tables
-5. Executes `populate.sql` to insert 350+ sample records
-6. Verifies successful setup
+2) Run the application — choose one:
 
-**Note:** If the database already exists, the script will drop it and recreate it fresh.
-
----
-
-### Step 2: Choose Your Interface
-
-You can run the application in two ways:
-
-#### Option A: Web Dashboard (Recommended - Visual Interface)
+- Web dashboard (recommended)
 
 ```bash
-# Install Flask (one-time)
+# Install Flask if you haven't already (one-time)
 pip3 install flask
 
-# Run web server
+# Start the web server (you will be prompted for DB password unless DB_PASS is set)
 cd src/web
 python3 server.py
-
-# Open browser to http://localhost:5000
+# Open http://localhost:5000 in your browser
 ```
 
-**Features:**
-- Visual data tables for all 15 operations
-- Interactive forms for update operations
-- Real-time database statistics
-- Responsive design with Bootstrap
-- No need to remember SQL or IDs
-
-**OR**
-
-#### Option B: CLI Application (Command Line Interface)
+- CLI application
 
 ```bash
 cd src
 python3 main_app.py
 ```
 
-### Step 3: Enter Database Credentials
+Notes:
+- The setup script creates the `aot_world` database and populates sample data.
+- The web server reads DB credentials from environment variables (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`) if set; otherwise it prompts for the password at startup.
+- For quick non-interactive runs you can export env vars before starting the server, for example:
 
-When prompted (for both Web or CLI), provide your MySQL connection details:
-- **Host**: `localhost` (or your MySQL server address)
-- **Username**: `root` (or your MySQL username)
-- **Password**: [your MySQL password - input is hidden]
-- **Database**: `aot_world`
-
-### Step 4: Select Operations
-
-**For CLI:** You'll see a menu with 15 numbered operations. Enter the number (1-15) to execute any operation, or 0 to exit.
-
-**Example:**
+```bash
+export DB_USER=aot_user
+export DB_PASS='your_password'
+export DB_HOST=localhost
+export DB_NAME=aot_world
 ```
-=== Attack on Titan Database System ===
-1. Squad Strength Report
-2. Titan Threat Intelligence
-3. Titan Behavior Timeline
-...
-15. Titan Danger Analyzer
-0. Exit
-
-Select operation: 1
-```
-
-**For Web Dashboard:** Navigate through the sidebar menu to access all 15 operations with visual tables and forms.
 
 ---
 
@@ -167,29 +124,26 @@ All operations use 100% parameterized queries (SQL injection proof) and include 
 
 ---
 
+
+Note: The %s in the query below is a parameter placeholder used in our Python/MySQL code.
+When running the query directly in MySQL Workbench, we replace %s with an actual integer value (e.g., 1).
+The %s is shown here only to reflect how the query is used in our application code.
+
 ### Query Operations (1-8) - SELECT Queries
 
 **1. Squad Strength Report**  
 Prompts for a Squad ID and displays squad name, captain name, total active members, average performance rating, and a detailed roster showing each soldier's name, rank, status, number of missions participated in, and individual performance rating.
 
 ```sql
-SELECT 
-    sq.SquadName,
-    CONCAT(c.FirstName, ' ', c.LastName) AS CaptainName,
-    COUNT(s.SoldierID) AS TotalMembers,
-    ROUND(AVG(mp.PerformanceRating), 2) AS AvgSquadPerformance,
-    CONCAT(s.FirstName, ' ', s.LastName) AS SoldierName,
-    s.Rank,
-    s.Status,
-    COUNT(DISTINCT mp.MissionID) AS MissionsParticipated,
-    ROUND(AVG(mp.PerformanceRating), 2) AS AvgPerformance
-FROM SQUAD sq
-LEFT JOIN SOLDIER c ON sq.CaptainID = c.SoldierID
-LEFT JOIN SOLDIER s ON s.SquadID = sq.SquadID
-LEFT JOIN MISSIONPARTICIPATION mp ON s.SoldierID = mp.SoldierID
-WHERE sq.SquadID = %s AND s.Status = 'Active'
-GROUP BY s.SoldierID
-ORDER BY AvgPerformance DESC;
+            SELECT 
+                s.SoldierID,
+                CONCAT(s.FirstName, ' ', s.LastName) AS SoldierName,
+                s.`Rank`,
+                s.Status,
+                sq.SquadName
+            FROM SOLDIER s
+            JOIN SQUAD sq ON s.SquadID = sq.SquadID
+            WHERE s.SquadID = %s;
 ```
 
 ---
@@ -198,22 +152,16 @@ ORDER BY AvgPerformance DESC;
 Prompts for a minimum threat level (1-10 scale) and displays all titans meeting or exceeding that threat level, showing titan ID, name, type classification, height, threat level, current status, total sighting count, and list of territories where the titan has been observed.
 
 ```sql
-SELECT 
-    t.TitanID,
-    t.Name,
-    tt.TypeName,
-    t.Height,
-    t.ThreatLevel,
-    t.Status,
-    COUNT(DISTINCT ts.SightingID) AS TotalSightings,
-    GROUP_CONCAT(DISTINCT ter.TerritoryName ORDER BY ter.TerritoryName SEPARATOR ', ') AS TerritoriesSpotted
-FROM TITAN t
-JOIN TITANTYPE tt ON t.TypeID = tt.TypeID
-LEFT JOIN TITANSIGHTING ts ON t.TitanID = ts.TitanID
-LEFT JOIN TERRITORY ter ON ts.TerritoryID = ter.TerritoryID
-WHERE t.ThreatLevel >= %s
-GROUP BY t.TitanID
-ORDER BY t.ThreatLevel DESC, t.Height DESC;
+            SELECT 
+                tm.MissionID,
+                m.MissionName,
+                m.Date,
+                tm.EncounterLocation,
+                tm.EncounterOutcome
+            FROM TITAN_MISSION tm
+            JOIN MISSION m ON tm.MissionID = m.MissionID
+            WHERE tm.TitanID = %s
+            ORDER BY m.Date;
 ```
 
 ---
@@ -222,20 +170,17 @@ ORDER BY t.ThreatLevel DESC, t.Height DESC;
 Prompts for a start date and end date (YYYY-MM-DD format) and displays a chronological timeline of all titan behavior observations within that date range, showing observation date, titan name, type, height, threat level, specific behavior exhibited, location, and severity rating.
 
 ```sql
-SELECT 
-    tb.ObservationDate,
-    t.Name AS TitanName,
-    tt.TypeName,
-    t.Height,
-    t.ThreatLevel,
-    tb.BehaviorDescription,
-    tb.Location,
-    tb.Severity
-FROM TITANBEHAVIOR tb
-JOIN TITAN t ON tb.TitanID = t.TitanID
-JOIN TITANTYPE tt ON t.TypeID = tt.TypeID
-WHERE tb.ObservationDate BETWEEN %s AND %s
-ORDER BY tb.ObservationDate DESC, tb.Severity DESC;
+            SELECT 
+                tb.Time,
+                tb.ObservedBehavior,
+                tb.WeatherConditions,
+                r.Title AS ReportTitle,
+                r.ReporterID
+            FROM TITAN_BEHAVIOR tb
+            JOIN INTELLIGENCE_REPORT r
+            ON tb.ObserverReportID = r.ReportID
+            WHERE tb.TitanID = %s
+            ORDER BY tb.Time;
 ```
 
 ---
@@ -244,23 +189,18 @@ ORDER BY tb.ObservationDate DESC, tb.Severity DESC;
 Displays a comprehensive logistics dashboard for all territories showing territory ID, name, region, population, count of pending supply requests, count of active supply transports currently en route, and calculated readiness status (Well Supplied, Transport En Route, or Supply Shortage).
 
 ```sql
-SELECT 
-    t.TerritoryID,
-    t.TerritoryName,
-    t.Region,
-    t.Population,
-    COUNT(DISTINCT sr.RequestID) AS PendingRequests,
-    COUNT(DISTINCT st.TransportID) AS ActiveTransports,
-    CASE 
-        WHEN COUNT(DISTINCT sr.RequestID) = 0 THEN 'Well Supplied'
-        WHEN COUNT(DISTINCT st.TransportID) > 0 THEN 'Transport En Route'
-        ELSE 'Supply Shortage'
-    END AS ReadinessStatus
-FROM TERRITORY t
-LEFT JOIN SUPPLYREQUEST sr ON t.TerritoryID = sr.TerritoryID AND sr.Status = 'Pending'
-LEFT JOIN SUPPLYTRANSPORT st ON sr.RequestID = st.RequestID AND st.Status IN ('Scheduled', 'In Transit')
-GROUP BY t.TerritoryID
-ORDER BY PendingRequests DESC, t.Population DESC;
+            SELECT 
+                sl.RequestID,
+                sr.ItemType,
+                sl.MissionID,
+                sl.SoldierID,
+                sl.QuantityDelivered,
+                sl.DeliveryStatus,
+                sr.DateRequested
+            FROM SUPPLY_REQUEST_LINK sl
+            JOIN SUPPLY_REQUEST sr ON sl.RequestID = sr.RequestID
+            WHERE sl.TerritoryID = %s
+            ORDER BY sr.DateRequested DESC;
 ```
 
 ---
@@ -269,20 +209,20 @@ ORDER BY PendingRequests DESC, t.Population DESC;
 Displays infrastructure status for all defensive walls (Maria, Rose, Sina) showing wall ID, name, height, current operational status, total damage incidents recorded, count of critical damage events, date of most recent damage, and list of titans involved in causing damage.
 
 ```sql
-SELECT 
-    w.WallID,
-    w.WallName,
-    w.Height,
-    w.Status,
-    COUNT(wd.DamageID) AS TotalDamageIncidents,
-    SUM(CASE WHEN wd.Severity = 'Critical' THEN 1 ELSE 0 END) AS CriticalIncidents,
-    MAX(wd.DamageDate) AS MostRecentDamage,
-    GROUP_CONCAT(DISTINCT t.Name ORDER BY t.Name SEPARATOR ', ') AS TitansInvolved
-FROM WALL w
-LEFT JOIN WALLDAMAGE wd ON w.WallID = wd.WallID
-LEFT JOIN TITAN t ON wd.TitanID = t.TitanID
-GROUP BY w.WallID
-ORDER BY w.WallID;
+                SELECT 
+                w.WallName,
+                w.IntegrityStatus,
+                w.LastInspection,
+                w.District,
+                CASE 
+                    WHEN w.IntegrityStatus < 30 THEN 'Critical'
+                    WHEN w.IntegrityStatus < 60 THEN 'High'
+                    WHEN w.IntegrityStatus < 80 THEN 'Medium'
+                    ELSE 'Low'
+                END AS RiskLevel,
+                0.00 AS AvgTitanDensity
+            FROM WALL w
+            WHERE w.WallID = %s;
 ```
 
 ---
@@ -291,25 +231,23 @@ ORDER BY w.WallID;
 Prompts for a mission status filter (Completed, In Progress, Failed, or Planned) and displays casualty analysis for matching missions, showing mission ID, name, date, location, total casualty count, number of titans killed in battle, and names of fallen soldiers with their casualty dates.
 
 ```sql
-SELECT 
-    m.MissionID,
-    m.MissionName,
-    m.MissionDate,
-    m.Location,
-    COUNT(DISTINCT c.CasualtyID) AS TotalCasualties,
-    COUNT(DISTINCT te.EliminationID) AS TitansKilled,
-    GROUP_CONCAT(
-        DISTINCT CONCAT(s.FirstName, ' ', s.LastName, ' (', c.CasualtyDate, ')')
-        ORDER BY c.CasualtyDate
-        SEPARATOR '; '
-    ) AS FallenSoldiers
-FROM MISSION m
-LEFT JOIN CASUALTY c ON m.MissionID = c.MissionID
-LEFT JOIN SOLDIER s ON c.SoldierID = s.SoldierID
-LEFT JOIN TITANELIMINATION te ON m.MissionID = te.MissionID
-WHERE m.Status = %s
-GROUP BY m.MissionID
-ORDER BY m.MissionDate DESC;
+                SELECT 
+                c.CasualtyID,
+                CONCAT(s.FirstName, ' ', s.LastName) AS SoldierName,
+                s.`Rank`,
+                sq.SquadName,
+                c.Date,
+                c.Cause,
+                c.Location,
+                CONCAT(w.FirstName, ' ', w.LastName) AS WitnessName
+            FROM CASUALTY c
+            JOIN SOLDIER s ON c.SoldierID = s.SoldierID
+            JOIN SQUAD sq ON s.SquadID = sq.SquadID
+            LEFT JOIN SOLDIER w ON c.WitnessID = w.SoldierID
+            JOIN SOLDIER_MISSION sm ON s.SoldierID = sm.SoldierID
+            WHERE sm.MissionID = %s
+            GROUP BY c.CasualtyID, s.FirstName, s.LastName, s.`Rank`, sq.SquadName, c.Date, c.Cause, c.Location, w.FirstName, w.LastName
+            ORDER BY c.Date;
 ```
 
 ---
@@ -318,23 +256,29 @@ ORDER BY m.MissionDate DESC;
 Prompts for the number of top soldiers to display (e.g., 10 for top 10) and shows the highest-performing active soldiers ranked by performance rating, displaying soldier ID, full name, current rank, squad name, total mission count, average performance rating across all missions, and total titan kill count.
 
 ```sql
-SELECT 
-    s.SoldierID,
-    CONCAT(s.FirstName, ' ', s.LastName) AS FullName,
-    s.Rank,
-    sq.SquadName,
-    COUNT(DISTINCT mp.MissionID) AS TotalMissions,
-    ROUND(AVG(mp.PerformanceRating), 2) AS AvgPerformance,
-    COUNT(DISTINCT te.EliminationID) AS TitanKills
-FROM SOLDIER s
-LEFT JOIN SQUAD sq ON s.SquadID = sq.SquadID
-LEFT JOIN MISSIONPARTICIPATION mp ON s.SoldierID = mp.SoldierID
-LEFT JOIN TITANELIMINATION te ON s.SoldierID = te.SoldierID
-WHERE s.Status = 'Active'
-GROUP BY s.SoldierID
-HAVING TotalMissions > 0
-ORDER BY AvgPerformance DESC, TitanKills DESC
-LIMIT %s;
+            SELECT 
+                s.SoldierID,
+                CONCAT(s.FirstName, ' ', s.LastName) AS SoldierName,
+                s.`Rank`,
+                sq.SquadName,
+                COUNT(DISTINCT sm.MissionID) AS TotalMissions,
+                COALESCE(AVG(sm.PerformanceRating), 0) AS AvgPerformance,
+                COUNT(DISTINCT c.CasualtyID) AS TimesInjured,
+                CASE 
+                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.9 THEN 'Elite'
+                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.7 THEN 'Veteran'
+                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.5 THEN 'Skilled'
+                    ELSE 'Rookie'
+                END AS PerformanceTier
+            FROM SOLDIER s
+            JOIN SQUAD sq ON s.SquadID = sq.SquadID
+            LEFT JOIN SOLDIER_MISSION sm ON s.SoldierID = sm.SoldierID
+            LEFT JOIN CASUALTY c ON s.SoldierID = c.SoldierID
+            WHERE s.Status = 'Active'
+            GROUP BY s.SoldierID, s.FirstName, s.LastName, s.`Rank`, sq.SquadName
+            HAVING COUNT(DISTINCT sm.MissionID) > 0
+            ORDER BY AvgPerformance DESC, TotalMissions DESC
+            LIMIT %s;
 ```
 
 ---
@@ -343,29 +287,31 @@ LIMIT %s;
 Displays a comprehensive strategic security dashboard for all territories showing territory ID, name, region, population, current status, count of titan sightings, maximum threat level observed in the territory, count of defense missions conducted, walls involved in territorial defense, and calculated overall threat level (Minimal, Low, Moderate, or Critical).
 
 ```sql
-SELECT 
-    t.TerritoryID,
-    t.TerritoryName,
-    t.Region,
-    t.Population,
-    t.Status,
-    COUNT(DISTINCT ts.SightingID) AS TitanSightings,
-    MAX(titan.ThreatLevel) AS MaxThreatLevel,
-    COUNT(DISTINCT m.MissionID) AS DefenseMissions,
-    GROUP_CONCAT(DISTINCT w.WallName ORDER BY w.WallName SEPARATOR ', ') AS DefensiveWalls,
-    CASE 
-        WHEN COUNT(DISTINCT ts.SightingID) = 0 THEN 'Minimal'
-        WHEN MAX(titan.ThreatLevel) >= 8 THEN 'Critical'
-        WHEN MAX(titan.ThreatLevel) >= 5 THEN 'Moderate'
-        ELSE 'Low'
-    END AS ThreatLevel
-FROM TERRITORY t
-LEFT JOIN TITANSIGHTING ts ON t.TerritoryID = ts.TerritoryID
-LEFT JOIN TITAN titan ON ts.TitanID = titan.TitanID
-LEFT JOIN MISSION m ON t.TerritoryID = m.TerritoryID
-LEFT JOIN WALL w ON t.WallID = w.WallID
-GROUP BY t.TerritoryID
-ORDER BY TitanSightings DESC, MaxThreatLevel DESC;
+            SELECT 
+            t.TerritoryID,
+            t.RegionName,
+            GROUP_CONCAT(DISTINCT w.WallName ORDER BY w.WallName SEPARATOR ', ') AS WallsInvolved,
+            COUNT(DISTINCT mtwt.TitanID) AS TitanEncounters,
+            COUNT(DISTINCT mtwt.MissionID) AS DefensiveMissions,
+            GROUP_CONCAT(DISTINCT titan.ThreatLevel ORDER BY titan.ThreatLevel SEPARATOR ', ') AS ThreatLevels,
+            COUNT(DISTINCT tr.Resource) AS AvailableResources,
+            t.ControlStatus,
+            t.RiskLevel,
+            CASE 
+                WHEN COUNT(DISTINCT mtwt.TitanID) >= 10 THEN 'CRITICAL'
+                WHEN COUNT(DISTINCT mtwt.TitanID) >= 5 THEN 'HIGH'
+                WHEN COUNT(DISTINCT mtwt.TitanID) >= 2 THEN 'MODERATE'
+                ELSE 'LOW'
+            END AS DangerLevel
+        FROM TERRITORY t
+        LEFT JOIN MISSION_TERRITORY_WALL_TITAN mtwt ON t.TerritoryID = mtwt.TerritoryID
+        LEFT JOIN WALL w ON mtwt.WallID = w.WallID
+        LEFT JOIN TITAN titan ON mtwt.TitanID = titan.TitanID
+        LEFT JOIN TERRITORY_RESOURCES tr ON t.TerritoryID = tr.TerritoryID
+        GROUP BY t.TerritoryID, t.RegionName, t.ControlStatus, t.RiskLevel
+        ORDER BY 
+            FIELD(DangerLevel, 'CRITICAL', 'HIGH', 'MODERATE', 'LOW'),
+            TitanEncounters DESC;
 ```
 
 ---
@@ -376,9 +322,7 @@ ORDER BY TitanSightings DESC, MaxThreatLevel DESC;
 Prompts for soldier ID, mission ID, role (e.g., "Rear Guard", "Scout", "Medic"), and performance rating (1-10), then inserts a new record into the MISSIONPARTICIPATION table linking the soldier to the mission. Validates that both soldier and mission exist and prevents duplicate assignments.
 
 ```sql
--- Validation check
-SELECT COUNT(*) FROM MISSIONPARTICIPATION 
-WHERE SoldierID = %s AND MissionID = %s;
+
 
 -- Insert operation
 INSERT INTO MISSIONPARTICIPATION (SoldierID, MissionID, Role, PerformanceRating)
@@ -392,16 +336,14 @@ Prompts for equipment ID and new condition value (Excellent, Good, Fair, Poor, o
 
 ```sql
 -- Get current state
-SELECT e.EquipmentID, e.EquipmentType, e.Condition, 
-       CONCAT(s.FirstName, ' ', s.LastName) AS OwnerName
-FROM EQUIPMENT e
-LEFT JOIN SOLDIER s ON e.SoldierID = s.SoldierID
-WHERE e.EquipmentID = %s;
+SELECT EquipmentID, Type, `Condition`, AssignedTo
+FROM EQUIPMENT 
+WHERE EquipmentID = %s;
 
 -- Update operation
-UPDATE EQUIPMENT 
-SET Condition = %s, LastMaintenance = CURDATE()
-WHERE EquipmentID = %s;
+                        UPDATE EQUIPMENT
+                        SET `Condition` = %s
+                        WHERE EquipmentID = %s; 
 ```
 
 ---
@@ -410,53 +352,29 @@ WHERE EquipmentID = %s;
 Prompts for supply request ID, validates that the request exists and has no active transports currently in progress, displays request details (territory name, item type, quantity, status), asks for confirmation, then deletes the supply request from the database. Automatically cascades to delete any related transport records.
 
 ```sql
--- Validation check
-SELECT sr.RequestID, t.TerritoryName, sr.ItemType, sr.Quantity, sr.Status,
-       COUNT(st.TransportID) AS ActiveTransports
-FROM SUPPLYREQUEST sr
-JOIN TERRITORY t ON sr.TerritoryID = t.TerritoryID
-LEFT JOIN SUPPLYTRANSPORT st ON sr.RequestID = st.RequestID 
-    AND st.Status IN ('Scheduled', 'In Transit')
-WHERE sr.RequestID = %s
-GROUP BY sr.RequestID;
+-- check current request
+
+                    SELECT RequestID, ItemType, Urgency, DateRequested 
+                    FROM SUPPLY_REQUEST 
+                    WHERE RequestID = %s;
 
 -- Delete operation
 DELETE FROM SUPPLYREQUEST WHERE RequestID = %s;
 ```
 
----
 
-**12. Record Casualty Report**  
-Prompts for soldier ID, casualty date (YYYY-MM-DD format), cause of death (e.g., "Titan attack", "Training accident"), location (e.g., "Wall Maria", "Shiganshina"), and optional witness ID. Validates that the soldier is currently alive (not already KIA), then performs a two-step transaction: (1) inserts a new casualty record, and (2) updates the soldier's status to 'KIA'. Both operations commit together atomically or roll back on error.
 
-```sql
--- Validation check
-SELECT Status FROM SOLDIER WHERE SoldierID = %s;
-
--- Transaction (both execute together)
-START TRANSACTION;
-
-INSERT INTO CASUALTY (SoldierID, CasualtyDate, Cause, Location, WitnessID, MissionID)
-VALUES (%s, %s, %s, %s, %s, NULL);
-
-UPDATE SOLDIER 
-SET Status = 'KIA'
-WHERE SoldierID = %s;
-
-COMMIT;
-```
-
----
-
-**13. Promote Soldier**  
+**12. Promote Soldier**  
 Prompts for soldier ID and new rank (or 'next' for automatic promotion to the next rank in sequence). Validates that the soldier has Active status (cannot promote KIA/MIA/Retired soldiers), then updates the soldier's rank. Supports two promotion modes: (1) Auto-promotion using 'next' for standard ranks following the progression path: Cadet → Private → Corporal → Sergeant → Lieutenant → Captain → Major → Colonel, or (2) Manual rank selection for special ranks (Commander, Squad Leader, Strategist, Warrior, Cook, Doctor, Guard, Instructor, etc.).
 
 ```sql
 -- Get current soldier info
-SELECT SoldierID, CONCAT(FirstName, ' ', LastName) AS FullName, 
-       Rank, Status
-FROM SOLDIER 
-WHERE SoldierID = %s;
+                    SELECT 
+                        CONCAT(FirstName, ' ', LastName) AS Name,
+                        `Rank` AS CurrentRank,
+                        Status
+                    FROM SOLDIER
+                    WHERE SoldierID = %s;  
 
 -- Update operation
 UPDATE SOLDIER 
@@ -468,53 +386,53 @@ WHERE SoldierID = %s;
 
 ### Extra Features (14-15)
 
-**14. Soldier Service Profile**  
+**13. Soldier Service Profile**  
 Prompts for a soldier ID and displays a complete service record including personal information (full name, age, rank, status), squad affiliation, mission participation history with assigned roles and performance ratings, total titan kill count, list of assigned equipment with condition status, and calculated service metrics.
 
 ```sql
 -- Personal info
-SELECT s.SoldierID, CONCAT(s.FirstName, ' ', s.LastName) AS FullName,
-       s.Age, s.Rank, s.Status, sq.SquadName
-FROM SOLDIER s
-LEFT JOIN SQUAD sq ON s.SquadID = sq.SquadID
-WHERE s.SoldierID = %s;
+                SELECT 
+                    s.SoldierID,
+                    CONCAT(s.FirstName, ' ', s.LastName) AS SoldierName,
+                    s.`Rank`,
+                    s.Status,
+                    s.Branch,
+                    sq.SquadName
+                FROM SOLDIER s
+                LEFT JOIN SQUAD sq ON s.SquadID = sq.SquadID
+                WHERE s.SoldierID = %s;
 
 -- Mission history
-SELECT m.MissionName, mp.Role, mp.PerformanceRating
-FROM MISSIONPARTICIPATION mp
-JOIN MISSION m ON mp.MissionID = m.MissionID
-WHERE mp.SoldierID = %s;
+                SELECT 
+                    sm.MissionID,
+                    m.MissionName,
+                    sm.Role,
+                    sm.PerformanceRating,
+                    m.Date,
+                    m.Status AS MissionStatus
+                FROM SOLDIER_MISSION sm
+                JOIN MISSION m ON sm.MissionID = m.MissionID
+                WHERE sm.SoldierID = %s
+                ORDER BY m.Date;
 
--- Equipment list
-SELECT EquipmentType, Condition
-FROM EQUIPMENT
-WHERE SoldierID = %s;
-
--- Titan kills
-SELECT COUNT(*) AS TitanKills
-FROM TITANELIMINATION
-WHERE SoldierID = %s;
 ```
 
 ---
 
-**15. Titan Danger Analyzer**  
+**14. Titan Danger Analyzer**  
 Displays all titans in the database ranked by threat level from highest to lowest, showing titan ID, name, type classification, height in meters, threat level (1-10 scale), current status (Active, Eliminated, Unknown), and total sighting count. Helps identify the most dangerous threats requiring immediate attention.
 
 ```sql
-SELECT 
-    t.TitanID,
-    t.Name,
-    tt.TypeName,
-    t.Height,
-    t.ThreatLevel,
-    t.Status,
-    COUNT(DISTINCT ts.SightingID) AS TotalSightings
-FROM TITAN t
-JOIN TITANTYPE tt ON t.TypeID = tt.TypeID
-LEFT JOIN TITANSIGHTING ts ON t.TitanID = ts.TitanID
-GROUP BY t.TitanID
-ORDER BY t.ThreatLevel DESC, t.Height DESC;
+        SELECT 
+            TitanID,
+            TitanType,
+            ThreatLevel,
+            Classification,
+            Location
+        FROM TITAN
+        ORDER BY 
+            FIELD(ThreatLevel, 'Extreme','High','Moderate','Low'),
+            TitanID;
 ```
 
 ---
@@ -701,8 +619,8 @@ EXIT;
 
 **Problem:** `Database 'aot_world' doesn't exist`
 ```bash
-# Re-run setup script
-cd /home/dell/Downloads/DnA
+# Re-run setup script from the project directory (adjust path as needed):
+cd DnA
 bash setup_db.sh
 ```
 

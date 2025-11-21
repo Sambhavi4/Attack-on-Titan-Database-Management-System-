@@ -74,7 +74,7 @@
                         <td><strong>#{{ row.MissionID }}</strong></td>
                         <td>{{ row.MissionName }}</td>
                         <td><strong>{{ row.Role }}</strong></td>
-                        <td>{{ "%0.1f"|format(row.PerformanceRating * 10) }}/10</td>
+                        <td>{{ "%0.2f"|format(row.PerformanceRating) }}</td>
                         <td>{{ row.Date }}</td>
                         <td>{{ row.MissionStatus }}</td>
                     </tr>

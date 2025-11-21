@@ -83,9 +83,14 @@ echo ""
 echo "[4/4] Setting up database..."
 echo "Please enter your MySQL root password when prompted."
 echo ""
+# Ask for MySQL username (default: root) so script works across different machines
+read -p "MySQL User [root]: " MYSQL_USER
+MYSQL_USER=${MYSQL_USER:-root}
+echo "Please enter the password for MySQL user '$MYSQL_USER' when prompted."
+echo ""
 
 # Run MySQL commands
-mysql -u root -p << 'MYSQL_SCRIPT'
+mysql --default-character-set=utf8mb4 -u "$MYSQL_USER" -p << 'MYSQL_SCRIPT'
 -- Drop existing database if it exists
 DROP DATABASE IF EXISTS aot_world;
 
@@ -100,38 +105,35 @@ SOURCE src/schema.sql;
 SOURCE src/populate.sql;
 
 -- Verify setup
-SELECT '✓ Database created successfully!' as Status;
-SELECT '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' as Separator;
+SELECT 'Database created successfully!' as Status;
 SELECT 'DATA VERIFICATION' as Section;
-SELECT '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' as Separator;
 SELECT COUNT(*) as TotalSoldiers FROM SOLDIER;
 SELECT COUNT(*) as TotalSquads FROM SQUAD;
 SELECT COUNT(*) as TotalTitans FROM TITAN;
 SELECT COUNT(*) as TotalMissions FROM MISSION;
 SELECT COUNT(*) as TotalEquipment FROM EQUIPMENT;
 SELECT COUNT(*) as TotalWalls FROM WALL;
-SELECT '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' as Separator;
 MYSQL_SCRIPT
 
 # Check if MySQL command was successful
 if [ $? -eq 0 ]; then
     echo ""
     echo "============================================================"
-    echo "  ✓ SETUP COMPLETE!"
+    echo "  SETUP COMPLETE!"
     echo "============================================================"
     echo ""
-    echo "📦 Installed Libraries:"
-    echo "   • PyMySQL (database connectivity)"
+    echo "Installed Libraries:"
+    echo "   - PyMySQL (database connectivity)"
     if [[ "$INSTALL_FLASK" =~ ^[Yy]$ ]]; then
         echo "   • Flask (web dashboard)"
     fi
     echo ""
-    echo "🗄️  Database Status:"
-    echo "   • Name: aot_world"
-    echo "   • Tables: 21 normalized tables"
-    echo "   • Records: 350+ sample entries"
+    echo "Database Status:"
+    echo "   - Name: aot_world"
+    echo "   - Tables: 21 normalized tables"
+    echo "   - Records: 350+ sample entries"
     echo ""
-    echo "🚀 Next Steps:"
+    echo "Next Steps:"
     echo "   1. Run CLI application:"
     echo "      cd src && python3 main_app.py"
     echo ""

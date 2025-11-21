@@ -57,6 +57,34 @@ def safe_int(prompt, default=None):
             print(color.RED + "Invalid integer. Try again." + color.RESET)
 
 
+def safe_float(prompt, default=None, minimum=None, maximum=None):
+    """
+    Asks user for a float safely, with optional min/max validation.
+    """
+    while True:
+        try:
+            user_input = input(prompt).strip()
+            if not user_input and default is not None:
+                value = float(default)
+                if minimum is not None and value < minimum:
+                    print(color.RED + f"Value must be >= {minimum}." + color.RESET)
+                    continue
+                if maximum is not None and value > maximum:
+                    print(color.RED + f"Value must be <= {maximum}." + color.RESET)
+                    continue
+                return value
+            value = float(user_input)
+            if minimum is not None and value < minimum:
+                print(color.RED + f"Value must be >= {minimum}." + color.RESET)
+                continue
+            if maximum is not None and value > maximum:
+                print(color.RED + f"Value must be <= {maximum}." + color.RESET)
+                continue
+            return value
+        except ValueError:
+            print(color.RED + "Invalid number. Try again." + color.RESET)
+
+
 # ================================================================
 #  PRINT HELPER FUNCTIONS
 # ================================================================

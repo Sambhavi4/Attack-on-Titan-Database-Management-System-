@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Elite Soldier Rankings</title>
     <link rel="stylesheet" href="/static/query_style.css">
+    <style>
+        .perf-elite { color: #00ff00; }
+        .perf-veteran { color: #00d4ff; }
+        .perf-skilled { color: #ffaa00; }
+        .perf-rookie { color: #ff4444; }
+    </style>
 </head>
 <body>
     <div class="grid-bg"></div>
@@ -53,8 +59,16 @@
                         <td>{{ row.SquadName }}</td>
                         <td style="text-align: center;">{{ row.TotalMissions }}</td>
                         <td style="text-align: center;">
-                            <span style="color: {% if row.AvgPerformance >= 9 %}#00ff00{% elif row.AvgPerformance >= 7 %}#00d4ff{% elif row.AvgPerformance >= 5 %}#ffaa00{% else %}#ff4444{% endif %};">
-                                {{ "%.2f"|format(row.AvgPerformance) }}/10
+                            {%- set perf_class = 'perf-rookie' -%}
+                            {%- if row.AvgPerformance >= 0.9 -%}
+                                {%- set perf_class = 'perf-elite' -%}
+                            {%- elif row.AvgPerformance >= 0.7 -%}
+                                {%- set perf_class = 'perf-veteran' -%}
+                            {%- elif row.AvgPerformance >= 0.5 -%}
+                                {%- set perf_class = 'perf-skilled' -%}
+                            {%- endif -%}
+                            <span class="{{ perf_class }}">
+                                {{ "%.2f"|format(row.AvgPerformance) }}
                             </span>
                         </td>
                         <td style="text-align: center;">{{ row.TimesInjured }}</td>
@@ -67,10 +81,10 @@
             <div style="background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.3); padding: 15px; border-radius: 10px; margin-top: 30px;">
                 <h3 style="color: #00d4ff; margin-bottom: 10px;">📖 PERFORMANCE TIER LEGEND</h3>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
-                    <div>⚡ <span style="color: #00ff00;"><strong>Elite</strong></span> - Avg ≥ 9.0</div>
-                    <div>🛡️ <span style="color: #00d4ff;"><strong>Veteran</strong></span> - Avg ≥ 7.0</div>
-                    <div>⚔️ <span style="color: #ffaa00;"><strong>Skilled</strong></span> - Avg ≥ 5.0</div>
-                    <div>🎯 <span style="color: #aaa;"><strong>Rookie</strong></span> - Avg < 5.0</div>
+                    <div>⚡ <span style="color: #00ff00;"><strong>Elite</strong></span> - Avg ≥ 0.90</div>
+                    <div>🛡️ <span style="color: #00d4ff;"><strong>Veteran</strong></span> - Avg ≥ 0.70</div>
+                    <div>⚔️ <span style="color: #ffaa00;"><strong>Skilled</strong></span> - Avg ≥ 0.50</div>
+                    <div>🎯 <span style="color: #aaa;"><strong>Rookie</strong></span> - Avg < 0.50</div>
                 </div>
             </div>
             

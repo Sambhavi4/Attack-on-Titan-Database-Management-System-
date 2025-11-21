@@ -289,9 +289,9 @@ def elite_soldier_rankings(connection):
             COALESCE(AVG(sm.PerformanceRating), 0) AS AvgPerformance,
             COUNT(DISTINCT c.CasualtyID) AS TimesInjured,
             CASE 
-                WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 9 THEN 'Elite'
-                WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 7 THEN 'Veteran'
-                WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 5 THEN 'Skilled'
+                WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.9 THEN 'Elite'
+                WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.7 THEN 'Veteran'
+                WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.5 THEN 'Skilled'
                 ELSE 'Rookie'
             END AS PerformanceTier
         FROM SOLDIER s

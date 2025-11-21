@@ -29,7 +29,7 @@ CREATE TABLE SOLDIER (
     Age INT CHECK (Age >= 15 AND Age <= 80),
     Branch ENUM('Scout Regiment','Garrison','Military Police','Cadet Corps') NOT NULL,
     `Rank` VARCHAR(50),
-    Status ENUM('Active','Injured','Deceased','Missing','Retired') NOT NULL,
+    `Status` ENUM('Active','Injured','Deceased','Missing','Retired') NOT NULL,
     HomeDistrict VARCHAR(100),
     EnlistmentDate DATE,
     Street VARCHAR(100),

@@ -24,7 +24,6 @@ from updates import (
     assign_soldier_to_mission,
     update_equipment_condition,
     cancel_supply_request,
-    record_casualty,
     promote_soldier
 )
 
@@ -49,7 +48,7 @@ def main_menu():
     print("  9. Assign Soldier to Mission [INSERT]")
     print("  10. Update Equipment Condition [UPDATE]")
     print("  11. Cancel Supply Request [DELETE]")
-    print("  12. Record Casualty Report [INSERT]")
+    # Record Casualty Report removed
     print("  13. Promote Soldier [UPDATE]")
     
     print(f"\n{color.PURPLE}=== EXTRA FEATURES ==={color.RESET}")
@@ -111,7 +110,7 @@ def main():
             elif choice == 11:
                 cancel_supply_request(connection)
             elif choice == 12:
-                record_casualty(connection)
+                print(color.YELLOW + "Record Casualty Report has been removed from this build." + color.RESET)
             elif choice == 13:
                 promote_soldier(connection)
             elif choice == 14:

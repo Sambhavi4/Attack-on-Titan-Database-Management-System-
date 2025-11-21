@@ -100,7 +100,8 @@ h1 {
     margin-bottom: 30px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     position: relative;
-    overflow: hidden;
+    /* allow native dropdowns to extend outside the form container */
+    overflow: visible;
 }
 
 .form-section::before {
@@ -158,6 +159,66 @@ input:focus, select:focus, textarea:focus {
     border-color: #00d4ff;
     box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
     background: rgba(0, 212, 255, 0.05);
+}
+
+/* Ensure native select options render above other elements when open.
+   Note: Some browsers render native dropdowns outside the stacking context
+   and ignore z-index; setting position and a high z-index helps where possible. */
+select {
+    position: relative;
+    z-index: 1000;
+}
+
+/* Keep the header above most elements (already present in index.html),
+   ensure it doesn't unintentionally cover select dropdowns by lowering
+   its z-index relative to form controls if needed. */
+header {
+    z-index: 1200; /* keep header above background but below select overlays */
+}
+
+/* Make the dropdown text dark and give a light background so options are readable.
+   Note: styling of <option> panels is limited in some browsers; this will work
+   in many modern browsers but native dropdown rendering may still vary by OS. */
+select {
+    color: #0b0b0b; /* dark text inside the control */
+    background: #f6fbff; /* light background for closed control */
+}
+
+option {
+    color: #0b0b0b; /* dark text for option items */
+    background: #f6fbff; /* light option background where supported */
+}
+
+/* When focused keep contrast high */
+select:focus {
+    background: #ffffff;
+    color: #0b0b0b;
+}
+
+/* Date controls: browsers render pickers differently, but we can ensure
+   inputs are not clipped and are readable. */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+.datepicker,
+.date-picker {
+    position: relative;
+    z-index: 1000; /* bring the control above other content where possible */
+    color: #0b0b0b; /* dark text inside the control */
+    background: #f6fbff; /* light background */
+}
+
+/* Focused date control contrast */
+input[type="date"]:focus,
+input[type="datetime-local"]:focus {
+    background: #ffffff;
+    color: #0b0b0b;
+}
+
+/* Ancestor containers: ensure common form wrappers allow overflow so
+   native pickers and overlays can extend outside boxes. */
+.form-section, .menu-section {
+    overflow: visible;
 }
 
 button {

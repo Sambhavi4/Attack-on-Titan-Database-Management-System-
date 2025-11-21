@@ -3,7 +3,7 @@
 #  All WRITE OPERATIONS for Phase 4 CLI
 # ================================================================
 
-from utils import color, safe_int, confirm
+from utils import color, safe_int, safe_float, confirm
 
 
 # ================================================================
@@ -19,7 +19,8 @@ def assign_soldier_to_mission(connection):
     if not role:
         role = 'Soldier'
     
-    rating = safe_int("Enter Performance Rating (0-10): ", default=5)
+    # Performance rating is a float between 0.0 and 1.0
+    rating = safe_float("Enter Performance Rating (0.0 - 1.0): ", default=0.5, minimum=0.0, maximum=1.0)
     
     if not confirm(f"Confirm assignment of Soldier {soldier_id} to Mission {mission_id} as {role}"):
         print(color.RED + "Operation cancelled." + color.RESET)
@@ -124,57 +125,8 @@ def cancel_supply_request(connection):
 # ================================================================
 #  4. INSERT: Record Casualty Report
 # ================================================================
-def record_casualty(connection):
-    print(color.YELLOW + "\n[ Record Casualty Report ]" + color.RESET)
-    
-    soldier_id = safe_int("Enter SoldierID: ")
-    
-    # Verify soldier exists
-    check_soldier = "SELECT CONCAT(FirstName, ' ', LastName), Rank, Status FROM SOLDIER WHERE SoldierID = %s;"
-    with connection.cursor() as cursor:
-        cursor.execute(check_soldier, (soldier_id,))
-        soldier_info = cursor.fetchone()
-    
-    if not soldier_info:
-        print(color.RED + f"✖ Soldier {soldier_id} not found." + color.RESET)
-        return
-    
-    print(f"\nSoldier: {soldier_info[0]} ({soldier_info[1]}) - Status: {soldier_info[2]}")
-    
-    cause = input("Enter Cause of Casualty: ").strip()
-    if not cause:
-        cause = 'Unknown'
-    
-    location = input("Enter Location: ").strip()
-    if not location:
-        location = 'Unknown'
-    
-    witness_id = safe_int("Enter Witness SoldierID (0 for none): ", default=0)
-    if witness_id == 0:
-        witness_id = None
-    
-    date_reported = input("Date (YYYY-MM-DD) [default: today]: ").strip()
-    if not date_reported:
-        from datetime import date
-        date_reported = str(date.today())
-    
-    if not confirm(f"Record casualty for Soldier {soldier_id}"):
-        print(color.RED + "Operation cancelled." + color.RESET)
-        return
-
-    insert_query = """
-        INSERT INTO CASUALTY (SoldierID, Date, Cause, Location, WitnessID)
-        VALUES (%s, %s, %s, %s, %s);
-    """
-
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute(insert_query, (soldier_id, date_reported, cause, location, witness_id))
-        connection.commit()
-        print(color.GREEN + f"✔ Casualty report recorded successfully for Soldier {soldier_id}!" + color.RESET)
-    except Exception as e:
-        connection.rollback()
-        print(color.RED + f"✖ ERROR: {e}" + color.RESET)
+# Record casualty function removed — casualty reporting is deprecated in this build.
+# To re-enable, restore the function and ensure appropriate validation and logging.
 
 
 # ================================================================
@@ -225,7 +177,8 @@ def promote_soldier(connection):
     print(f"  Rank: {current_rank}")
     print(f"  Squad: {squad}")
     print(f"  Missions: {missions}")
-    print(f"  Avg Performance: {avg_perf:.2f}/10")
+    # avg_perf is stored as 0.0-1.0; show as a 0-10 scale for familiarity
+    print(f"  Avg Performance: {avg_perf:.2f} (0.0-1.0)")
     
     # Provide ordered ranks and allow quick auto-promotion
     rank_order = [

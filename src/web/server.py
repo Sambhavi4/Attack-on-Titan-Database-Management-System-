@@ -8,6 +8,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 import pymysql
 import sys
 import os
+import getpass
 
 # Add parent directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -16,16 +17,35 @@ from db_connector import get_connection
 app = Flask(__name__)
 app.secret_key = 'aot_secret_key_2024'
 
-# Database configuration
+# Database configuration (allow overrides via environment variables)
 DB_CONFIG = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': 'Aaravkhushikaly7284#',
-    'database': 'aot_world'
+    'host': os.getenv('DB_HOST', 'localhost'),
+    'user': os.getenv('DB_USER', 'root'),
+    'password': os.getenv('DB_PASS', None),  # can be prompted interactively below
+    'database': os.getenv('DB_NAME', 'aot_world')
 }
 
+
+def ensure_db_password_interactive():
+    """If DB_PASS not set in environment, prompt the user at startup (no echo)."""
+    if not DB_CONFIG.get('password'):
+        try:
+            pw = getpass.getpass(f"Enter password for MySQL user '{DB_CONFIG['user']}' (press Enter for empty): ")
+        except Exception:
+            pw = ''
+        # Keep empty string if user pressed Enter with no password
+        DB_CONFIG['password'] = pw
+
+
 def get_db():
-    """Get database connection"""
+    """Get database connection (ensure password available)."""
+    ensure_db_password_interactive()
+    # Debug/visibility (don't print password)
+    try:
+        print(f"Attempting DB connection: {DB_CONFIG['user']}@{DB_CONFIG['host']}/{DB_CONFIG['database']}")
+    except Exception:
+        pass
+
     return get_connection(
         DB_CONFIG['host'],
         DB_CONFIG['user'],
@@ -516,9 +536,9 @@ def elite_rankings():
                 COALESCE(AVG(sm.PerformanceRating), 0) AS AvgPerformance,
                 COUNT(DISTINCT c.CasualtyID) AS TimesInjured,
                 CASE 
-                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 9 THEN 'Elite'
-                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 7 THEN 'Veteran'
-                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 5 THEN 'Skilled'
+                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.9 THEN 'Elite'
+                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.7 THEN 'Veteran'
+                    WHEN COALESCE(AVG(sm.PerformanceRating), 0) >= 0.5 THEN 'Skilled'
                     ELSE 'Rookie'
                 END AS PerformanceTier
             FROM SOLDIER s
@@ -586,45 +606,10 @@ def territory_threat():
     return render_template('query_territory_threat.html', results=results)
 
 
-# ================================================================
-#  UPDATE 4: Record Casualty
-# ================================================================
-@app.route('/update/record_casualty', methods=['GET', 'POST'])
-def record_casualty():
-    """Record New Casualty Report"""
-    message = None
-    
-    if request.method == 'POST':
-        soldier_id = request.form.get('soldier_id')
-        cause = request.form.get('cause')
-        location = request.form.get('location')
-        witness_id = request.form.get('witness_id')
-        date_reported = request.form.get('date_reported')
-        
-        if not witness_id or witness_id == '0':
-            witness_id = None
-        
-        conn = get_db()
-        
-        try:
-            insert_query = """
-                INSERT INTO CASUALTY (SoldierID, Date, Cause, Location, WitnessID)
-                VALUES (%s, %s, %s, %s, %s);
-            """
-            
-            with conn.cursor() as cursor:
-                cursor.execute(insert_query, 
-                             (soldier_id, date_reported, cause, location, witness_id))
-            conn.commit()
-            message = f"✔ Casualty recorded successfully for Soldier {soldier_id}."
-            
-        except Exception as e:
-            conn.rollback()
-            message = f"✖ ERROR: {str(e)}"
-        
-        conn.close()
-    
-    return render_template('update_record_casualty.html', message=message)
+# NOTE: Record Casualty feature removed (deprecated).
+# The endpoint and template were intentionally removed to simplify the application.
+# If you need to re-enable casualty recording in the future, reintroduce a
+# dedicated endpoint and form with proper validation and authorization.
 
 
 # ================================================================
@@ -704,6 +689,12 @@ def promote_soldier():
 #  RUN SERVER
 # ================================================================
 if __name__ == '__main__':
+    # Prompt for DB password interactively if needed before server starts
+    try:
+        ensure_db_password_interactive()
+    except Exception:
+        pass
+
     print("="*60)
     print("  Attack on Titan - Web Dashboard")
     print("  Mirrors CLI Operations")

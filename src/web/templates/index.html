@@ -62,6 +62,7 @@
             padding: 40px 0;
             margin-bottom: 50px;
             position: relative;
+            z-index: 5; /* keep header above interactive dropdowns */
         }
         
         .logo {
@@ -383,9 +384,7 @@
                 <a href="/update/cancel_supply" class="menu-item">
                     <span>[11]</span> Cancel Supply Request
                 </a>
-                <a href="/update/record_casualty" class="menu-item">
-                    <span>[12]</span> Record Casualty Report
-                </a>
+                <!-- Record Casualty Report removed -->
                 <a href="/update/promote_soldier" class="menu-item">
                     <span>[13]</span> Promote Soldier
                 </a>

@@ -950,69 +950,9 @@ WHERE RequestID = %s;
 
 ---
 
-### Update #12: Record Casualty Report
-**Purpose**: Document soldier losses and circumstances
+### Update #12: Record Casualty Report (Deprecated)
 
-**Tables Used**:
-- SOLDIER (validation - check if alive)
-- CASUALTY (INSERT)
-- SOLDIER (UPDATE - change status to KIA)
-
-**Data Flow & Validation Pipeline**:
-```
-User Input: SoldierID, Date, Cause, Location, WitnessID
-    ↓
-┌─────────────────────────────────────┐
-│ VALIDATION PHASE                    │
-├─────────────────────────────────────┤
-│ 1. Check soldier exists & alive     │
-│    SELECT SoldierID, Status,        │
-│           FirstName, LastName       │
-│    FROM SOLDIER                     │
-│    WHERE SoldierID = %s             │
-│    → If Status='KIA': ERROR "Already│
-│                        recorded"    │
-│                                     │
-│ 2. Validate witness (optional)      │
-│    IF WitnessID provided:           │
-│      SELECT COUNT(*) FROM SOLDIER   │
-│      WHERE SoldierID = %s           │
-│      → If 0: ERROR "Invalid witness"│
-│                                     │
-│ 3. Validate date                    │
-│    → Must be <= today               │
-└─────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────┐
-│ TRANSACTION PHASE (MULTI-STEP)      │
-├─────────────────────────────────────┤
-│ BEGIN                               │
-│                                     │
-│ Step 1: Insert casualty record      │
-│   INSERT INTO CASUALTY              │
-│   (SoldierID, Date, Cause,          │
-│    Location, WitnessID)             │
-│   VALUES (%s, %s, %s, %s, %s)       │
-│                                     │
-│ Step 2: Update soldier status       │
-│   UPDATE SOLDIER                    │
-│   SET Status = 'KIA'                │
-│   WHERE SoldierID = %s              │
-│                                     │
-│ Step 3: Log to mission (if applicable)│
-│   IF MissionID provided:            │
-│     Link casualty to mission        │
-│                                     │
-│ IF ALL SUCCESS:                     │
-│   connection.commit()               │
-│   → Update: Squad strength          │
-│   → Update: Mission casualties      │
-│ ELSE:                               │
-│   connection.rollback()             │
-│   → No changes persist (atomicity)  │
-└─────────────────────────────────────┘
-    ↓
-Output: Casualty confirmation + updated soldier status
+Note: The Record Casualty Report operation has been deprecated and removed from the current application build. The detailed transaction flow and validation steps remain in historical documentation only. For safety and auditing reasons, casualty reporting is intentionally disabled in both CLI and web UI.
 ```
 
 **SQL Implementation**:
